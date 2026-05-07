@@ -1,0 +1,5 @@
+#REPLACE FILE8 tablapadre
+#REPLACE tablapadre.File_Number |CI8
+#REPLACE tablapadre.ID |FN8,1
+#REPLACE tablapadre.Nombre |FS8,2
+#REPLACE tablapadre.Sexo |FS8,3

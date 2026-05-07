@@ -1,0 +1,34 @@
+﻿Procedure ValidarAccesoAdmin Handle hoView
+    Integer iUserRights
+    Handle hoDD
+    Boolean bIsAdmin bIsEquipo
+    
+    // Obtener derechos
+    Get piUserRights of ghoWebSessionManager to iUserRights
+    
+    Move (iUserRights = 2)  to bIsAdmin   // Admin total
+    Move (iUserRights = 14) to bIsEquipo  // Usuario Equipo
+    
+    Get Server of hoView to hoDD
+    
+    If (hoDD <> 0) Begin
+        // Si es Admin (2), siempre puede editar (Read_Only = False)
+        If (bIsAdmin) Begin
+            Set Read_Only_State of hoDD to False
+        End
+        // Si es Equipo (14), solo puede editar si la vista es de "Equipos"
+        Else If (bIsEquipo) Begin
+            // Comprobamos si el DD es el de Equipo
+            If (Name(hoDD) contains "cequipoDataDictionary") Begin
+                Set Read_Only_State of hoDD to False
+            End
+            Else Begin
+                Set Read_Only_State of hoDD to True // Solo ve, no toca
+            End
+        End
+        // Cualquier otro usuario (o sin rights), solo lectura
+        Else Begin
+            Set Read_Only_State of hoDD to True
+        End
+    End
+End_Procedure

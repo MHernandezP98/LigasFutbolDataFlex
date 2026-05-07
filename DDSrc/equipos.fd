@@ -1,0 +1,10 @@
+#REPLACE FILE2 equipos
+#REPLACE equipos.File_Number |CI2
+#REPLACE equipos.id_equipo |FN2,1
+#REPLACE equipos.nombre |FS2,2
+#REPLACE equipos.ciudad |FS2,3
+#REPLACE equipos.comunidad_autonoma |FS2,4
+#REPLACE equipos.estadio |FS2,5
+#REPLACE equipos.limite_salarial |FN2,6
+#REPLACE equipos.id_liga |FN2,7
+#REPLACE equipos.id_entrenador |FN2,8

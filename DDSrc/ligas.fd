@@ -1,0 +1,7 @@
+#REPLACE FILE4 ligas
+#REPLACE ligas.File_Number |CI4
+#REPLACE ligas.id_liga |FN4,1
+#REPLACE ligas.nombre |FS4,2
+#REPLACE ligas.patrocinador_principal |FS4,3
+#REPLACE ligas.max_extracomunitarios |FN4,4
+#REPLACE ligas.categoria |FS4,5

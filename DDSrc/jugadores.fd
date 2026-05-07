@@ -1,0 +1,11 @@
+#REPLACE FILE3 jugadores
+#REPLACE jugadores.File_Number |CI3
+#REPLACE jugadores.id_jugador |FN3,1
+#REPLACE jugadores.nombre |FS3,2
+#REPLACE jugadores.apellido |FS3,3
+#REPLACE jugadores.posicion |FS3,4
+#REPLACE jugadores.dorsal |FN3,5
+#REPLACE jugadores.nacionalidad |FS3,6
+#REPLACE jugadores.es_canterano |FN3,7
+#REPLACE jugadores.clausula_rescision |FN3,8
+#REPLACE jugadores.id_equipo |FN3,9

@@ -1,0 +1,12 @@
+﻿Procedure mostrarMensaje Global String sMensaje
+    
+    Send ShowInfoBox sMensaje "Este es el mensaje:"
+    
+End_Procedure
+
+Function ControlEdicion Global Returns Boolean
+    Integer iUserRights
+    
+    Get piUserRights of ghoWebSessionManager to iUserRights
+    Function_Return (iUserRights = 7)
+End_Function

@@ -1,0 +1,10 @@
+#REPLACE FILE1 entrenadores
+#REPLACE entrenadores.File_Number |CI1
+#REPLACE entrenadores.id_entrenador |FN1,1
+#REPLACE entrenadores.nombre |FS1,2
+#REPLACE entrenadores.apellido |FS1,3
+#REPLACE entrenadores.nacionalidad |FS1,4
+#REPLACE entrenadores.fecha_nacimiento |FD1,5
+#REPLACE entrenadores.experiencia_a_os |FN1,6
+#REPLACE entrenadores.estilo_juego |FS1,7
+#REPLACE entrenadores.formacion_preferida |FS1,8

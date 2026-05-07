@@ -1,0 +1,24 @@
+﻿Use DataDict.pkg
+
+Open entrenadores
+Open equipos
+
+Class centrenadoresDataDictionary is a DataDictionary
+    
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Set Main_File to entrenadores.File_Number
+
+        Set Add_Client_File to equipos.File_Number
+
+        Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
+        Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
+        Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
+        Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        Set Key_Field_State Field entrenadores.id_entrenador to True
+        Set Field_Option Field entrenadores.id_entrenador DD_NOPUT to True
+
+    End_Procedure
+
+End_Class

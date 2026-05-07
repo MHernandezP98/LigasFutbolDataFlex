@@ -1,0 +1,3 @@
+#REPLACE FILE5 prueba
+#REPLACE prueba.File_Number |CI5
+#REPLACE prueba.PruebaID |FN5,1

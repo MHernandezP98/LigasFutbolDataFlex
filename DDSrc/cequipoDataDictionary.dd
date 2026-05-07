@@ -1,0 +1,99 @@
+﻿Use DataDict.pkg
+
+Open equipo
+Open entrenador
+Open jugador
+Open liga
+
+Class cequipoDataDictionary is a DataDictionary
+    
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Set Main_File to equipo.File_Number
+
+        Set Add_Server_File to liga.File_Number
+
+        Set Add_Client_File to entrenador.File_Number
+        Set Add_Client_File to jugador.File_Number
+
+        Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
+        Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
+        Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
+        Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        Set Key_Field_State Field equipo.ID to True
+
+    End_Procedure
+    
+    /*    // 1
+    Procedure Backout
+        Forward Send Backout
+    
+        Integer iNumEquipos
+    
+        Move liga.Equipos        to iNumEquipos
+    
+        If (iNumEquipos > 0) Begin
+            Decrement iNumEquipos
+            Move iNumEquipos to liga.Equipos
+        End
+        Else Begin
+            Send UserError "No hay equipos para quitar" "ERROR"
+        End
+    End_Procedure
+    
+    // 2
+    Procedure Update
+        Forward Send Update
+    
+        Integer iNumEquipos iMaxEquipos
+    
+        Move liga.Equipos        to iNumEquipos
+        Move liga.EquiposMax     to iMaxEquipos
+    
+        If (iNumEquipos < iMaxEquipos) Begin
+            Increment iNumEquipos
+            Move iNumEquipos to liga.Equipos
+        End
+        Else Begin
+            Send UserError "No hay sitio en la liga para el nuevo equipo" "ERROR"
+        End
+    End_Procedure
+    */
+    // Validación: No permite guardar si la liga está llena
+    
+    Function Validate_Save Returns Integer
+        Integer iRetVal
+        Boolean bnoNuevo bNuevo bCambiandoLiga
+ 
+        //Es un equipo nuevo
+        Get HasRecord to bnoNuevo
+        Move (not(bnoNuevo)) to bNuevo 
+        //Estamos cambiando la Liga de un equipo que ya existía
+        Get Field_Changed_State Field equipo.LigaID to bCambiandoLiga
+ 
+        // Solo comprobamos el límite si es un registro nuevo o si estamos cambiando de liga.
+        If (bNuevo or bCambiandoLiga) Begin
+            If (liga.Equipos >= liga.EquiposMax) Begin
+                Send UserError "La liga seleccionada ya ha alcanzado el máximo de equipos permitidos" "Error"
+                Function_Return 1
+            End
+        End
+        Forward Get Validate_Save to iRetVal
+        Function_Return iRetVal
+    End_Function
+
+    Procedure Update
+        Forward Send Update
+        Increment liga.Equipos
+    End_Procedure
+ 
+    Procedure Backout
+        Forward Send Backout
+        // Solo restamos si es mayor a 0
+        If (liga.Equipos > 0) Begin
+            Decrement liga.Equipos
+        End
+    End_Procedure
+
+End_Class

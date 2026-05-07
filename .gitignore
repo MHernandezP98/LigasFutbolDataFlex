@@ -1,0 +1,7 @@
+/Programs/
+/IdeSrc/*.dfo
+/IdeSrc/*.dsk
+/AppSrc/*.pch
+*.x64
+*.exe
+*.log

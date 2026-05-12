@@ -1,5 +1,5 @@
 #REPLACE FILE7 tablahijo
 #REPLACE tablahijo.File_Number |CI7
-#REPLACE tablahijo.ID |FN7,1
-#REPLACE tablahijo.Nombre |FS7,2
-#REPLACE tablahijo.TablaPadreID |FN7,3
+#REPLACE tablahijo.id |FN7,1
+#REPLACE tablahijo.nombre |FS7,2
+#REPLACE tablahijo.tablaPadreID |FN7,3

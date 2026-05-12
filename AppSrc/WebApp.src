@@ -130,6 +130,28 @@ Object oWebApp is a cWebApp
                         End_Procedure
                     End_Object
 
+                    Object oSelectTablaHijoItem1 is a cWebMenuItem
+                        Set psCaption to "SelectTablaHijo"
+
+                        WebRegisterPath ntNavigateBegin oSelectTablaHijo
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+
+                    Object oSelectTablaPadreItem1 is a cWebMenuItem
+                        Set psCaption to "SelectTablaPadre"
+
+                        WebRegisterPath ntNavigateBegin oSelectTablaPadre
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+
                     
                 End_Object
 
@@ -225,6 +247,10 @@ Object oWebApp is a cWebApp
     Use SelectJugadorPosicion.wo
     Use ZoomWebAppUser.wo
     Use SelectWebAppUser.wo
+    Use ZoomTablaHijo.wo
+    Use SelectTablaHijo.wo
+    Use ZoomTablaPadre.wo
+    Use SelectTablaPadre.wo
     Set phoDefaultView to oDashboard
 
 End_Object

@@ -5,21 +5,9 @@ Open tablahijo
 
 Class ctablapadreDataDictionary is a DataDictionary
     
-    Object oSexo_Table is a cDescriptionValidationTable
-        Procedure Fill_List
-            Forward Send Fill_List
-            Add_Table_Value "M" "Masculino"
-            Add_Table_Value "F" "Femenino"
-            Add_Table_Value "I" "Indeterminado"
-        End_Procedure
-    End_Object
-    
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to tablapadre.File_Number
-        
-        // Validación del sexo
-        Set Field_Value_Table Field tablapadre.Sexo to oSexo_Table
 
         Set Add_Client_File to tablahijo.File_Number
 

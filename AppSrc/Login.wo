@@ -112,7 +112,7 @@ Object oLogin is a cWebView
         If (bResult) Begin
             If (sManualRights <> "") Begin
                 // Se fuerza el valor en la sesión de DataFlex
-                WebSet piUserRights of ghoWebSessionManager to (Integer(sManualRights))
+                Set piUserRights of ghoWebSessionManager to (Integer(sManualRights))
             End
             
             Send Hide of oLogin

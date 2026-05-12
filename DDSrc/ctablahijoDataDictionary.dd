@@ -10,13 +10,13 @@ Class ctablahijoDataDictionary is a DataDictionary
         Set Main_File to tablahijo.File_Number
 
         Set Add_Server_File to tablapadre.File_Number
+        
+
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
-      
-        Set Field_Value_Table Field tablaPadre.Sexo to oSexo_Table
 
     End_Procedure
 

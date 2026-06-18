@@ -29,13 +29,123 @@ Object oSelectJugador is a cWebView
     
     Object oJugadorDD is a cjugadorDataDictionary
         Set DDO_Server to oEquipoDD
+        
+        // Aquí interceptamos la carga de datos para aplicar los filtros
+        Procedure OnConstrain
+            String sNac sEq sLi
+            
+            // 1. Leemos lo que el usuario ha escrito en la pantalla web
+            WebGet psValue of oFiltroNacionalidad to sNac
+            WebGet psValue of oFiltroEquipo       to sEq
+            WebGet psValue of oFiltroLiga         to sLi
+            
+            // Trim para limpiar espacios en blanco innecesarios
+            Move (Trim(sNac)) to sNac
+            Move (Trim(sEq))  to sEq
+            Move (Trim(sLi))  to sLi
+
+            // 2. Aplicamos restricciones dinámicas no exactas (tipo "contiene")
+            If (sNac <> "") Begin
+                Constrain jugador.Nacionalidad contains sNac
+            End
+            
+            If (sEq <> "") Begin
+                Constrain equipo.Nombre contains sEq
+            End
+            
+            If (sLi <> "") Begin
+                Constrain liga.Nombre contains sLi
+            End
+        End_Procedure
     End_Object
     
     Set Main_DD to oJugadorDD
-    Set Server to oJugadorDD 
+    Set Server to oJugadorDD
        
 
     WebSetResponsive piColumnCount rmTabletPortrait to 3
+    
+    // =========================================================================
+    // GRUPO SUPERIOR DE FILTROS (cWebGroup)
+    // =========================================================================
+    Object oFiltroGroup is a cWebGroup
+        Set psCaption to "Filtros de Búsqueda"
+        Set piColumnCount to 5   // Subimos a 5 columnas para acomodar los dos botones al final
+        Set piColumnSpan to 0    
+        Set pbShowBorder to True
+        
+        // --- FILTRO: NACIONALIDAD ---
+        Object oFiltroNacionalidad is a cWebForm
+            Set piColumnSpan to 1
+            Set psLabel to "Nacionalidad:"
+            Set peLabelPosition to lpTop
+        End_Object
+
+        // --- FILTRO: EQUIPO ---
+        Object oFiltroEquipo is a cWebForm
+            Set piColumnSpan to 1
+            Set psLabel to "Equipo:"
+            Set peLabelPosition to lpTop
+            Set piColumnIndex to 1
+        End_Object
+
+        // --- FILTRO: LIGA ---
+        Object oFiltroLiga is a cWebForm
+            Set piColumnSpan to 1
+            Set psLabel to "Liga:"
+            Set peLabelPosition to lpTop
+            Set piColumnIndex to 2
+        End_Object
+
+        // --- BOTÓN: FILTRAR (BUSCAR) ---
+        Object oAplicaFiltro is a cWebButton
+            Set piColumnSpan to 1
+            Set psCaption to "Filtrar"
+            Set pbShowLabel to True
+            Set psLabel to "" 
+            Set peLabelPosition to lpTop
+            Set piColumnIndex to 3
+            
+            Procedure OnClick
+                Forward Send OnClick
+                
+                // 1. Forzamos al DD a que lea los WebGet y reconstruya los filtros SQL
+                Send Rebuild_Constraints of oJugadorDD
+                
+                // 2. Quitamos la selección activa del cliente web para evitar "fantasmas"
+                WebSet psCurrentRowId of oList to ""
+                
+                // 3. Sincronizamos la lista con la base de datos ya filtrada
+                Send RefreshListFromDD of oList
+            End_Procedure
+        End_Object
+
+        // --- BOTÓN: QUITAR FILTROS ---
+        Object oQuitaFiltro is a cWebButton
+            Set piColumnSpan to 1
+            Set psCaption to "Quitar Filtros"
+            Set pbShowLabel to True
+            Set psLabel to "" 
+            Set peLabelPosition to lpTop
+            Set piColumnIndex to 4
+            
+            Procedure OnClick
+                Forward Send OnClick
+                
+                // 1. Vaciamos visualmente las cajas de texto de la pantalla
+                WebSet psValue of oFiltroNacionalidad to ""
+                WebSet psValue of oFiltroEquipo       to ""
+                WebSet psValue of oFiltroLiga         to ""
+                
+                // 2. Reconstruimos los filtros (al estar vacías las cajas, el OnConstrain no aplicará restricciones)
+                Send Rebuild_Constraints of oJugadorDD
+                
+                // 3. Limpiamos selección activa y refrescamos la lista completa
+                WebSet psCurrentRowId of oList to ""
+                Send RefreshListFromDD of oList
+            End_Procedure
+        End_Object
+    End_Object // WebGroup filtro
 
     Object oList is a cWebList
         Set pbFillHeight to True

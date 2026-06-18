@@ -152,6 +152,17 @@ Object oWebApp is a cWebApp
                         End_Procedure
                     End_Object
 
+                    Object oSubirArchivosalSistemaItem1 is a cWebMenuItem
+                        Set psCaption to "Subir Archivos al Sistema"
+
+                        WebRegisterPath ntNavigateBegin oUploadArchivo
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+
                     
                 End_Object
 
@@ -251,6 +262,7 @@ Object oWebApp is a cWebApp
     Use SelectTablaHijo.wo
     Use ZoomTablaPadre.wo
     Use SelectTablaPadre.wo
+    Use UploadArchivo.wo
     Set phoDefaultView to oDashboard
 
 End_Object

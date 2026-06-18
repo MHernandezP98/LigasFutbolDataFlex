@@ -1,0 +1,81 @@
+﻿// C:\DataFlex Projects\FutbolDataControl\AppSrc\UploadArchivo.wo
+// UploadArchivo
+//
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebHtmlBox.pkg
+Use cWebDragDropFileHelper.pkg
+
+Object oUploadArchivo is a cWebView
+    Set psCaption to "Subir Archivos al Sistema"
+    Set piColumnCount to 12
+    Set piMaxWidth to 800
+
+    // Funciones
+    Function ObtainPath Returns String
+        String sPath
+        String[] saFolders
+        Integer iCount
+        
+        Get UploadFolder of ghoWebApp True to sPath
+        Function_Return sPath
+    End_Function
+
+    // Zona de aterrizaje
+    Object oZonaAterrizaje_GROUP is a cWebGroup
+        Set psCaption to "Zona de Carga"
+        Set piColumnCount to 12
+        Set piColumnSpan to 12
+        Set piRowSpan to 6
+        
+        // Cuadro con diseño
+        Object oHtmlInstrucciones is a cWebHtmlBox
+            Set psHtml to "<div style='text-align:center; padding:40px; border:2px dashed #ccc; background-color: #fafafa; color:#666;'><h3>Arrastra y suelta tus archivos aquí</h3><p>Los archivos se almacenarán de forma segura en el servidor</p></div>"
+            Set piColumnSpan to 12
+        End_Object
+    End_Object
+
+    // Lógica Drag and Drop
+    Object oDragDropFileHelper is a cWebDragDropFileHelper
+
+        // EVENTO 1: Se ejecuta al soltar el archivo. Define la ruta absoluta de destino en Windows.
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget Integer eDropPosition Returns String
+            String sHomePath sPath
+            Handle hoWorkspace
+            Boolean bOk
+            
+            Get ObtainPath to sPath
+            Move (sPath + "\" + sFileName) to sPath
+           
+            File_Exist sPath bOk
+            If (bOk) Begin
+                Send ShowInfoBox (sFileName + " - Este fichero ya existe en el servidor.") "Aviso"
+                Function_Return ""
+            End
+            Else Begin
+                Function_Return sPath
+            End
+        End_Function     
+
+    End_Object
+
+    // Eventos y Constructores
+    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        Send SetHeaderCaption "Carga de Archivos"
+    End_Procedure
+    
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+        String sPath
+        
+        // Registro de la zona de aterrizaje con el Helper
+        Send RegisterDropTarget of oDragDropFileHelper (oZonaAterrizaje_GROUP(Self)) C_WebDropOnControl
+        
+        // Registro dinámico de la carpeta de subidas en el administrador de recursos
+        Get ObtainPath to sPath
+        Send RegisterUploadFolder of ghoWebResourceManager sPath
+    End_Procedure
+
+End_Object

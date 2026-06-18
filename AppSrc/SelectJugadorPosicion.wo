@@ -199,5 +199,93 @@ Object oSelectJugadorPosicion is a cWebView
         
         //------
     End_Procedure
+    
+    // -------------------------
+    // ----- DRAG AND DROP -----
+    // -------------------------
+    // Crear el objeto
+    Object AterrizarDespegar is a cWebDragDropHelper
+        
+        // Viaje de ida
+        Send RegisterDragSource oPosicionesTotales_List C_WebDragListRow
+        Send RegisterDropTarget oPosicionesJugador_List C_WebDropListRow
+        
+        // Viaje de vuelta
+        Send RegisterDragSource oPosicionesJugador_List C_WebDragListRow
+        Send RegisterDropTarget oPosicionesTotales_List C_WebDropListRow
+        
+        Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
+            tWebListDragData listDragData
+            RowID riCurrentRowID
+            Integer iPosicionID iJugadorID
+            Boolean bFound
+            
+            Forward Send OnDrop hoDragSource hoDropTarget eDropPosition
+            
+            If (hoDragSource = hoDropTarget) Begin
+                Procedure_Return
+            End
+            
+            // -----------------------------------------------------------
+            // Arrastrar a la derecha (Guardar posición)
+            // -----------------------------------------------------------
+            If (hoDragSource = oPosicionesTotales_List and hoDropTarget = oPosicionesJugador_List) Begin
+                
+                Get DragData of hoDragSource to listDragData
+                Move (DeserializeRowID(listDragData.data.sRowId)) to riCurrentRowID
+                
+                If (not(IsNullRowID(riCurrentRowID))) Begin
+                    Move (FindByRowID(posicion.File_Number, riCurrentRowID)) to bFound
+                    
+                    If (bFound) Begin
+                        Get Field_Current_Value of oJugadorDD Field jugador.ID to iJugadorID
+                        Move posicion.ID to iPosicionID
+                        
+                        Send Request_Clear of oJugadorPosicionDD
+                        Move iPosicionID to jugadorposicion.PosicionID
+                        Move iJugadorID  to jugadorposicion.JugadorID 
+                        Send Request_Find of oJugadorPosicionDD EQ jugadorposicion.File_Number 2
+                        
+                        If (Found) Begin
+                            Send ShowInfoBox "Posición ya asignada"
+                        End
+                        Else Begin                                        
+                            Send Request_Clear of oPosicionDD
+                            Move iPosicionID to posicion.ID
+                            Set Field_Current_Value of oPosicionDD Field posicion.ID to iPosicionID
+                            Send Request_Find of oPosicionDD EQ posicion.File_Number 1
+                            
+                            If (Found) Begin
+                                Send Request_Save of oJugadorPosicionDD                    
+                                Send RefreshListFromDD of oPosicionesJugador_List    
+                            End
+                        End                           
+                    End
+                End
+            End
+            
+            // Arrastrar de derecha a izquierda (Borrar posición)
+            If (hoDragSource = oPosicionesJugador_List and hoDropTarget = oPosicionesTotales_List) Begin
+                
+                // 1. Extraemos los datos de la fila que viene de la derecha
+                Get DragData of hoDragSource to listDragData
+                Move (DeserializeRowID(listDragData.data.sRowId)) to riCurrentRowID
+                
+                If (not(IsNullRowID(riCurrentRowID))) Begin
+                    // 2. Buscamos el registro en la tabla intermedia usando el RowID arrastrado
+                    Move (FindByRowID(jugadorposicion.File_Number, riCurrentRowID)) to bFound
+                    
+                    If (bFound) Begin
+                        // 3. Si lo encuentra, le ordenamos al Data Dictionary que lo elimine
+                        Send Request_Delete of oJugadorPosicionDD
+                        
+                        // 4. Refrescamos la lista de la derecha para que desaparezca visualmente
+                        Send RefreshListFromDD of oPosicionesJugador_List
+                    End
+                End
+            End
+            
+        End_Procedure
+    End_Object
 
 End_Object

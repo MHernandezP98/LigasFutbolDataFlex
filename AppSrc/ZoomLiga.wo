@@ -20,6 +20,8 @@ Object oZoomLiga is a cWebView
     Set pbShowCaption to False
     Set Verify_Save_Msg to 0
     Set piMaxWidth to 1024
+    
+    WebRegisterPath ntNavigateForward oSelectEquipo
 
     Object oliga_DD is a cligaDataDictionary
     End_Object 

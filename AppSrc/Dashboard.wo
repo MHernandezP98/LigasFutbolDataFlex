@@ -124,6 +124,21 @@ Object oDashboard is a cWebView
                 End_Procedure
                 
             End_Object
+            
+            Object oTile5 is a cWebHtmlBox
+                Set pbServerOnClick to True
+                Set piColumnSpan to 4
+                Set psCSSClass to "Tile DarkAlternate"
+                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Drop Files</div><div class="Tile_Subtitle"></div></div>'
+                Set piColumnIndex to 8
+            
+                WebRegisterPath ntNavigateForwardCustom oUploadArchivo
+                
+                Procedure OnClick String sId String sParam
+                    Send NavigatePath
+                End_Procedure
+                
+            End_Object
         End_Object
         
         // - - - - - - - - - - - - - - -

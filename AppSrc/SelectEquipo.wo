@@ -19,7 +19,7 @@ Object oSelectEquipo is a cWebView
     End_Object
     
     Object oEquipoDD is a cequipoDataDictionary
-        Set DDO_Server to oLigaDD
+        Set DDO_Server to oEquipoDD
     End_Object
     
     Object oEntrenadorDD is a centrenadorDataDictionary

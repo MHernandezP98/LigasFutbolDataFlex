@@ -21,7 +21,96 @@ Class cligaDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
-
     End_Procedure
+    
+    Function ObtenerResumenLiga Integer iLigaId Returns String
+        String sResultado sDelanteros sMediocentros sPorteros
+        Integer iContadorEquipos iContadorJugadores
+        
+        Move "" to sDelanteros
+        Move "" to sMediocentros
+        Move "" to sPorteros
+        Move 0 to iContadorEquipos
+        Move 0 to iContadorJugadores
+        
+        // 1. Buscamos primero todos los equipos que pertenezcan a esta liga
+        Clear equipo
+        Move iLigaId to equipo.LigaID
+        // Probamos con Índice 1 (por ID) si el índice por LigaID no existe o no está indexado
+        Find ge equipo by 1 
+        
+        While (Found)
+            // Filtro manual estricto por si el índice nos mezcla equipos de otras ligas
+            If (equipo.LigaID = iLigaId) Begin
+                Increment iContadorEquipos
+                
+                // 2. Por cada equipo encontrado, buscamos sus jugadores
+                Clear jugador
+                Move equipo.ID to jugador.EquipoID
+                Find ge jugador by 1 // Forzamos búsqueda por índice primario 1
+                
+                While (Found)
+                    If (jugador.EquipoID = equipo.ID) Begin
+                        Increment iContadorJugadores
+                        
+                        // 3. Buscamos la posición del jugador
+                        Clear jugadorposicion
+                        Move jugador.ID to jugadorposicion.JugadorID
+                        Find ge jugadorposicion by 1
+                        
+                        While (Found and jugadorposicion.JugadorID = jugador.ID)
+                            Clear posicion
+                            Move jugadorposicion.PosicionID to posicion.ID
+                            Find eq posicion by 1
+                            
+                            If (Found) Begin
+                                If (posicion.Nombre contains "Delantero" or posicion.Nombre contains "Extremo") Begin
+                                    If (sDelanteros <> "") Move (sDelanteros + ", ") to sDelanteros
+                                    Move (sDelanteros + Trim(jugador.Nombre) + " " + Trim(jugador.Apellido)) to sDelanteros
+                                End
+                                
+                                If (posicion.Nombre contains "Medio" or posicion.Nombre contains "Lateral" or posicion.Nombre contains "Defensa" or posicion.Nombre contains "Centrocampista" or posicion.Nombre contains "Central") Begin
+                                    If (sMediocentros <> "") Move (sMediocentros + ", ") to sMediocentros
+                                    Move (sMediocentros + Trim(jugador.Nombre) + " " + Trim(jugador.Apellido)) to sMediocentros
+                                End
+                                
+                                If (posicion.Nombre contains "Portero") Begin
+                                    If (sPorteros <> "") Move (sPorteros + ", ") to sPorteros
+                                    Move (sPorteros + Trim(jugador.Nombre) + " " + Trim(jugador.Apellido)) to sPorteros
+                                End
+                            End
+                            Find gt jugadorposicion by 1
+                        Loop
+                    End
+                    
+                    Find gt jugador by 1
+                Loop
+            End
+            
+            Find gt equipo by 1
+        Loop
+        
+        // 4. Buscamos el nombre de la liga para pintar el título
+        Clear liga
+        Move iLigaId to liga.ID
+        Find eq liga by 1
+        
+        // CONTROL DE ERRORES VISUAL: Si no ha leído nada, nos avisará en la interfaz
+        If (iContadorEquipos = 0) Begin
+            Move ( "<div style='padding:15px; background:#fff3cd; color:#856404; border:1px solid #ffeeba; border-radius:4px;'>" + ;
+                   "<b>Aviso del Servidor:</b> No se encontró ningún equipo en la base de datos con LigaID = " + String(iLigaId) + ". Checkea si tus equipos tienen otro ID asignado." + ;
+                   "</div>" ) to sResultado
+        End
+        Else Begin
+            Move (  "<div style='padding: 15px; font-family: Arial; border: 1px solid #ccc; border-radius: 4px; background: #fff; margin-top: 10px;'>" + ;
+                    "<h2 style='margin-top:0; color:#0070d2;'>" + Trim(liga.Nombre) + " (Equipos: " + String(iContadorEquipos) + ")</h2>" + ;
+                    "<p style='margin: 8px 0;'><b>Delanteros:</b> " + (If(sDelanteros<>"", sDelanteros, "Ninguno")) + "</p>" + ;
+                    "<p style='margin: 8px 0;'><b>Mediocentros/Defensas:</b> " + (If(sMediocentros<>"", sMediocentros, "Ninguno")) + "</p>" + ;
+                    "<p style='margin: 8px 0;'><b>Porteros:</b> " + (If(sPorteros<>"", sPorteros, "Ninguno")) + "</p>" + ;
+                    "</div>") to sResultado
+        End
+                
+        Function_Return sResultado
+    End_Function
 
 End_Class

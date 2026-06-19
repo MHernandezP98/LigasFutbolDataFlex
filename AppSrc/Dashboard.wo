@@ -10,6 +10,16 @@ Use cWebMenuItem.pkg
 Use cWebLabel.pkg
 Use cWebList.pkg
 Use cWebColumn.pkg
+Use cligaDataDictionary.dd
+
+Open liga
+Open equipo
+Open jugador
+Open jugadorposicion
+Open posicion
+
+Object oLiga_DD is a cligaDataDictionary
+End_Object
 
 Object oDashboard is a cWebView
 
@@ -138,6 +148,32 @@ Object oDashboard is a cWebView
                     Send NavigatePath
                 End_Procedure
                 
+            End_Object
+            
+            Object oResumenLigaBox is a cWebHtmlBox
+                Set piColumnSpan to 6      
+                Set psCSSClass to "Tile"   
+                Set psHtml to "<div style='padding:15px;'>Cargando resumen...</div>"
+                
+                // Evento seguro que se ejecuta cuando el cliente web carga los componentes por primera vez
+                Procedure OnAfterRender
+                    String sHtmlDinamico
+                    Forward Send OnAfterRender
+                    
+                    // Llamamos a la función usando el objeto registrado arriba
+                    Get ObtenerResumenLiga of oLiga_DD 1 to sHtmlDinamico
+                    
+                    // Forzamos la actualización inmediata del HTML en el navegador
+                    WebSet psHtml to sHtmlDinamico
+                End_Procedure
+        
+                // Dejamos OnShow también por si acaso navegas entre pestañas y vuelve a pasar por aquí
+                Procedure OnShow
+                    String sHtmlDinamico
+                    Forward Send OnShow
+                    Get ObtenerResumenLiga of oLiga_DD 1 to sHtmlDinamico
+                    WebSet psHtml to sHtmlDinamico
+                End_Procedure
             End_Object
         End_Object
         
